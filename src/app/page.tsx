@@ -17,18 +17,10 @@ export default function Home() {
             </Link>
         </div>
         
-        <div id="play" className="max-w-md mx-auto my-16 p-6 bg-card/50 rounded-xl border border-border/30 backdrop-blur-lg">
+        <div id="play" className="max-w-md mx-auto my-16 p-6 bg-transparent rounded-xl">
           <VerifyCodeForm />
         </div>
 
-        <Separator className="my-12" />
-
-        <div className="text-center mb-12">
-           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            Choose a Game
-          </h2>
-        </div>
-        
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {gameData.map((game) => (
             <GameCard key={game.id} {...game} />

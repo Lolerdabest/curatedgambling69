@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 export function GameCard({ id, name, description, icon: Icon }: Game) {
   return (
     <Link href={`/games/${id}`} className="group">
-      <Card className="h-full flex flex-col bg-card/50 hover:border-primary/80 border-border/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20 backdrop-blur-sm">
+      <Card className="h-full flex flex-col bg-transparent hover:border-primary/80 border-border/50 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/20 backdrop-blur-sm">
         <CardHeader className="flex-grow">
           <div className="flex justify-center mb-4">
              <Icon className="w-16 h-16 text-primary group-hover:scale-110 transition-transform duration-300" />

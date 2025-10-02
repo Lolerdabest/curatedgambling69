@@ -57,6 +57,7 @@
     @apply bg-background text-foreground;
     background: radial-gradient(circle at center, #0b0b0b, #000);
     overflow-x: hidden;
+    font-family: 'Trebuchet MS', sans-serif;
   }
 }
 
@@ -71,7 +72,7 @@
   font-weight: bold;
   animation: float linear infinite;
   opacity: 0.85;
-  text-shadow: 0 0 12px rgba(255,215,0,0.8);
+  text-shadow: 0 0 12px rgba(255,215,0,0.9), 0 0 25px rgba(128,0,128,0.6);
   color: #ffd700;
 }
 
@@ -81,37 +82,49 @@
   100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; }
 }
 
+.hero {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 0 20px;
+}
+
 .title {
-  font-size: 4.5rem;
+  font-size: 3rem;
   font-weight: 900;
-  color: #ffd700;
   text-transform: uppercase;
-  text-shadow: 0 0 25px #ffd700, 0 0 45px #ff8c00;
+  background: linear-gradient(90deg, #ffd700, #a020f0, #00ff9d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 
+    0 0 20px rgba(255,215,0,0.9),
+    0 0 40px rgba(160,32,240,0.7),
+    0 0 60px rgba(0,255,157,0.6);
 }
 
 .subtitle {
   font-size: 1.2rem;
-  margin: 20px 0;
-  color: #aaa;
-  letter-spacing: 1px;
+  margin: 20px auto;
+  max-width: 600px;
+  color: #e5e5e5;
+  text-shadow: 0 0 12px rgba(255,215,0,0.3), 0 0 18px rgba(160,32,240,0.3);
 }
 
 .btn {
-  background: transparent;
-  border: 2px solid #ffd700;
-  color: #ffd700;
-  padding: 15px 40px;
-  font-size: 1.2rem;
+  background: linear-gradient(45deg, #ffd700, #ff6600);
+  border: none;
+  color: #000;
+  font-weight: bold;
+  padding: 14px 40px;
+  font-size: 1.1rem;
   border-radius: 50px;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(255,215,0,0.4);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
   transition: all 0.3s;
-  font-weight: bold;
-  letter-spacing: 1px;
   text-transform: uppercase;
+  letter-spacing: 1px;
 }
+
 .btn:hover {
-  background: #ffd700;
-  color: #000;
   transform: scale(1.05);
 }
