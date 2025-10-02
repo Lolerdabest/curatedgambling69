@@ -3,7 +3,7 @@ import { Poppins } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { cn } from '@/lib/utils';
-import FloatingChipsAnimation from '@/components/floating-chips-animation';
+import FloatingSymbolsAnimation from '@/components/floating-symbols-animation';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
        <body className={cn("font-sans antialiased", poppins.variable)}>
-        <FloatingChipsAnimation />
+        <FloatingSymbolsAnimation />
         <main className="relative z-10">
           {children}
         </main>
