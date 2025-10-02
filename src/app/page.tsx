@@ -1,4 +1,4 @@
-import Header from '@/components/header';
+import NeonCasinoHero from '@/components/NeonCasinoHero';
 import { GameCard } from '@/components/game-card';
 import { gameData } from '@/lib/game-data';
 import VerifyCodeForm from '@/components/verify-code-form';
@@ -7,18 +7,9 @@ import { Separator } from '@/components/ui/separator';
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <Header />
+      <NeonCasinoHero />
       <main className="flex-grow container mx-auto px-4 py-12 md:px-6 md:py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-            Curated Gambling
-          </h1>
-          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Experience the thrill of our curated selection of games. High stakes, high rewards. Are you ready to play?
-          </p>
-        </div>
-        
-        <div className="max-w-md mx-auto mb-12">
+        <div id="play" className="max-w-md mx-auto mb-12">
           <VerifyCodeForm />
         </div>
 

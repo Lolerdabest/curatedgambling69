@@ -10,8 +10,7 @@ const Header = () => {
             <LogoIcon className="h-10 w-10 text-primary transition-transform duration-300 group-hover:scale-110" />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tighter
-            bg-gradient-to-r from-primary via-yellow-300 to-primary bg-[length:200%_auto] 
-            animate-background-pan bg-clip-text text-transparent
+            text-foreground
           ">
             Curated Gambling
           </h1>
