@@ -41,7 +41,7 @@ const RouletteGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boo
         setGameState('spinning');
         const randomIndex = Math.floor(Math.random() * numbers.length);
         const winningNum = numbers[randomIndex];
-        setWinningNumber(winningNum);
+        
 
         const baseSpins = 360 * 5;
         const segmentAngle = 360 / numbers.length;
@@ -51,6 +51,7 @@ const RouletteGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boo
         setRotation(baseSpins + winningAngle + randomOffset);
 
         setTimeout(() => {
+            setWinningNumber(winningNum);
             setGameState('result');
         }, 6000); // Corresponds to animation duration
     };
@@ -75,9 +76,10 @@ const RouletteGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boo
                 description: win ? `You won $${winnings.toFixed(2)}!` : 'You lost.',
                 variant: win ? 'default' : 'destructive',
             });
-            setTimeout(() => onGameEnd({ win, details }), 3000);
+            setTimeout(() => onGameEnd({ win, details }), 2000);
         }
-    }, [gameState, winningNumber, bet, betAmount, toast, onGameEnd]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [gameState, winningNumber]);
     
     return (
         <div className="w-full max-w-6xl mx-auto space-y-8">
@@ -103,7 +105,7 @@ const RouletteGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boo
                 </div>
             </div>
 
-            <div className="bg-card-foreground/5 p-4 rounded-lg">
+            <div className="bg-transparent p-4 rounded-lg">
                 <h3 className="text-xl font-bold mb-4 text-center">Place Your Bet: ${betAmount.toFixed(2)}</h3>
                 <div className="flex flex-wrap justify-center items-center gap-4 mb-4">
                     <Button 
