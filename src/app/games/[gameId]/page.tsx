@@ -23,7 +23,7 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-background/80 backdrop-blur-sm">
+    <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8 md:px-6">
         <div className="mb-8">

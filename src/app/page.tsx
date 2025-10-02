@@ -6,10 +6,10 @@ import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-background/80 backdrop-blur-sm">
+    <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-12 md:px-6 md:py-16">
-        <div id="play" className="max-w-md mx-auto mb-16 p-6 bg-card/30 rounded-xl border border-border/30 backdrop-blur-lg">
+        <div id="play" className="max-w-md mx-auto mb-16 p-6 bg-card/50 rounded-xl border border-border/30 backdrop-blur-lg">
           <VerifyCodeForm />
         </div>
 
