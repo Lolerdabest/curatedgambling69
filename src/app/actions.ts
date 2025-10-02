@@ -35,6 +35,36 @@ export async function placeBet(prevState: any, formData: FormData) {
   console.log('Generated Access Code (for admin):', accessCode);
   console.log('----------------------');
 
+  // Send notification to Discord webhook
+  if (process.env.DISCORD_WEBHOOK_URL) {
+    try {
+      await fetch(process.env.DISCORD_WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          embeds: [
+            {
+              title: 'New Bet Placed!',
+              color: 0xffff00,
+              fields: [
+                { name: 'Game', value: gameId, inline: true },
+                { name: 'Minecraft Name', value: minecraftName, inline: true },
+                { name: 'Discord Username', value: discordUsername, inline: true },
+                { name: 'Generated Access Code', value: `\`${accessCode}\``, inline: false },
+              ],
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }),
+      });
+    } catch (error) {
+      console.error('Failed to send Discord notification:', error);
+    }
+  }
+
+
   return { 
     success: true, 
     message: 'Bet placed successfully! You will be contacted on Discord with a code once your payment is confirmed.' 
