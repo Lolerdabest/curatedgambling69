@@ -13,14 +13,15 @@ export default function Home() {
           <VerifyCodeForm />
         </div>
 
-        <div className="relative text-center mb-16">
-           <Separator className="my-12" />
-           <h2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-4 bg-background text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            Or, Choose a New Game
-          </h2>
-          <p className="mt-14 text-md text-muted-foreground">Place a new bet to get started.</p>
-        </div>
+        <Separator className="my-12" />
 
+        <div className="text-center mb-12">
+           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+            Choose a Game
+          </h2>
+          <p className="mt-4 text-md text-muted-foreground">Place a new bet to get started.</p>
+        </div>
+        
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {gameData.map((game) => (
             <GameCard key={game.id} {...game} />
