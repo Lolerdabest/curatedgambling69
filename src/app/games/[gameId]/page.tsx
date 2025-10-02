@@ -5,6 +5,8 @@ import GameShell from '@/components/game-shell';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export async function generateStaticParams() {
   return gameData.map((game) => ({
@@ -33,7 +35,9 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
             </Button>
         </div>
         
-        <GameShell gameId={gameId} />
+        <Suspense fallback={<Skeleton className="w-full h-[500px] rounded-lg" />}>
+          <GameShell gameId={gameId} />
+        </Suspense>
 
       </main>
     </div>

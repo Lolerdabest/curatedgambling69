@@ -1,14 +1,17 @@
 'use client';
 
-import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent } from '@/components/ui/card';
+import { useState, useMemo } from 'react';
+import { gameData } from '@/lib/game-data';
+import { notFound } from 'next/navigation';
+
 import MinesGame from '@/components/games/mines-game';
 import DragonTowersGame from '@/components/games/dragon-towers-game';
 import BlackjackGame from '@/components/games/blackjack-game';
 import RouletteGame from '@/components/games/roulette-game';
 import LimboGame from '@/components/games/limbo-game';
+import BetForm from './bet-form';
+import VerifyCodeForm from './verify-code-form';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
 const GameComponents: { [key: string]: React.FC<any> } = {
   mines: MinesGame,
@@ -18,20 +21,94 @@ const GameComponents: { [key: string]: React.FC<any> } = {
   limbo: LimboGame,
 };
 
+type GameState = 'betting' | 'verifying' | 'playing';
+
 export default function GameShell({ gameId }: { gameId: string }) {
+  const [gameState, setGameState] = useState<GameState>('betting');
+  const [accessGranted, setAccessGranted] = useState(false);
+  
+  const game = useMemo(() => gameData.find((g) => g.id === gameId), [gameId]);
   const GameComponent = useMemo(() => GameComponents[gameId] || null, [gameId]);
 
-  if (!GameComponent) {
-    return (
-        <div className="w-full h-96 flex items-center justify-center">
-            <p>Game not found.</p>
-        </div>
-    );
+  if (!game) {
+    notFound();
+  }
+
+  const handleBetPlaced = () => {
+    setGameState('verifying');
+  };
+
+  const handleVerificationSuccess = () => {
+    setAccessGranted(true);
+    setGameState('playing');
+  };
+  
+  const handleGameEnd = async (result: { win: boolean; details: string }) => {
+    const message = result.win
+      ? 'Congratulations! Payout will be done soon by an admin.'
+      : 'Better luck next time.';
+    
+    alert(message);
+
+    if (process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL) {
+      try {
+        await fetch(process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            embeds: [
+              {
+                title: 'Game Result',
+                color: result.win ? 0x00ff00 : 0xff0000,
+                fields: [
+                    { name: 'Game', value: game.name, inline: true },
+                    { name: 'Result', value: result.win ? 'Win' : 'Loss', inline: true },
+                    { name: 'Details', value: result.details, inline: false },
+                ],
+                timestamp: new Date().toISOString(),
+              },
+            ],
+          }),
+        });
+      } catch (error) {
+        console.error('Failed to send game result to Discord:', error);
+      }
+    }
+    setGameState('betting');
+    setAccessGranted(false);
+  };
+
+
+  const renderContent = () => {
+    switch (gameState) {
+      case 'betting':
+        return <BetForm gameId={gameId} onBetPlaced={handleBetPlaced} />;
+      case 'verifying':
+        return <VerifyCodeForm gameId={gameId} onVerificationSuccess={handleVerificationSuccess} />;
+      case 'playing':
+        if (accessGranted && GameComponent) {
+          const GameWithProps = () => <GameComponent onGameEnd={handleGameEnd} />;
+          return <GameWithProps />;
+        }
+        // Fallback if state is inconsistent
+        return <BetForm gameId={gameId} onBetPlaced={handleBetPlaced} />;
+      default:
+        return null;
+    }
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto">
-        <GameComponent />
-    </div>
+    <Card className="w-full max-w-7xl mx-auto border-primary/20 shadow-lg">
+       <CardHeader className="text-center">
+        <div className="flex justify-center items-center gap-4 mb-2">
+            <game.icon className="w-10 h-10 text-primary" />
+            <CardTitle className="text-4xl font-bold">{game.name}</CardTitle>
+        </div>
+        <CardDescription>{game.description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {renderContent()}
+      </CardContent>
+    </Card>
   );
 }

@@ -75,9 +75,8 @@ const PlayingCard = ({ card, hidden }: { card: CardInfo | null, hidden?: boolean
 );
 
 
-const BlackjackGame = () => {
-    const [betAmount, setBetAmount] = useState(10);
-    const [gameState, setGameState] = useState<'betting' | 'player-turn' | 'dealer-turn' | 'end'>('betting');
+const BlackjackGame = ({ onGameEnd }: { onGameEnd: (result: { win: boolean, details: string }) => void }) => {
+    const [gameState, setGameState] = useState<'playing' | 'dealer-turn' | 'end'>('playing');
     const [deck, setDeck] = useState<CardInfo[]>([]);
     const [playerHand, setPlayerHand] = useState<Hand>([]);
     const [dealerHand, setDealerHand] = useState<Hand>([]);
@@ -93,27 +92,31 @@ const BlackjackGame = () => {
         setDeck(newDeck);
         setPlayerHand(newPlayerHand);
         setDealerHand(newDealerHand);
-        setGameState('player-turn');
+        setGameState('playing');
         setMessage('');
 
         if (getHandScore(newPlayerHand) === 21) {
-            setGameState('end');
-            setMessage('Blackjack! You win!');
+            setGameState('dealer-turn'); // Go straight to dealer's turn to check for push
         }
     }, []);
 
+    useEffect(() => {
+      deal();
+    }, [deal]);
+
     const hit = () => {
-        if(gameState !== 'player-turn' || !deck.length) return;
+        if(gameState !== 'playing' || !deck.length) return;
         const newHand = [...playerHand, deck.pop()!];
         setPlayerHand(newHand);
         if (getHandScore(newHand) > 21) {
             setGameState('end');
             setMessage('Bust! You lose.');
+            onGameEnd({ win: false, details: `Player busts with ${getHandScore(newHand)}.` });
         }
     };
 
     const stand = () => {
-        if(gameState !== 'player-turn') return;
+        if(gameState !== 'playing') return;
         setGameState('dealer-turn');
     };
     
@@ -123,76 +126,86 @@ const BlackjackGame = () => {
             let currentDeck = [...deck];
             let score = getHandScore(currentDealerHand);
 
-            while(score < 17) {
-                const newCard = currentDeck.pop()!;
-                currentDealerHand.push(newCard);
-                score = getHandScore(currentDealerHand);
+            // if player has blackjack, dealer only draws if they also have blackjack possibility
+            const playerHasBlackjack = getHandScore(playerHand) === 21 && playerHand.length === 2;
+            if(!playerHasBlackjack) {
+                while(score < 17) {
+                    const newCard = currentDeck.pop()!;
+                    currentDealerHand.push(newCard);
+                    score = getHandScore(currentDealerHand);
+                }
             }
 
             setDealerHand(currentDealerHand);
             setDeck(currentDeck);
 
             const finalPlayerScore = getHandScore(playerHand);
-            if(score > 21 || finalPlayerScore > score) {
-                setMessage('You win!');
-            } else if (finalPlayerScore < score) {
-                setMessage('Dealer wins!');
+            const finalDealerScore = getHandScore(currentDealerHand);
+            
+            let win = false;
+            let resultMessage = '';
+            let details = '';
+
+            if(finalPlayerScore > 21) { // Should be caught by hit(), but as a safeguard
+                win = false;
+                resultMessage = 'Bust! You lose.';
+                details = `Player busts with ${finalPlayerScore}.`;
+            } else if (finalDealerScore > 21 || finalPlayerScore > finalDealerScore) {
+                win = true;
+                resultMessage = playerHasBlackjack ? 'Blackjack! You win!' : 'You win!';
+                details = `Player wins with ${finalPlayerScore} vs Dealer's ${finalDealerScore}.`;
+            } else if (finalPlayerScore < finalDealerScore) {
+                win = false;
+                resultMessage = 'Dealer wins!';
+                details = `Dealer wins with ${finalDealerScore} vs Player's ${finalPlayerScore}.`;
             } else {
-                setMessage('Push!');
+                win = false; // Push is not a win
+                resultMessage = 'Push!';
+                details = `Push with both hands at ${finalPlayerScore}.`;
             }
+            setMessage(resultMessage);
             setGameState('end');
+            setTimeout(() => onGameEnd({ win, details }), 2000);
         }
-    }, [gameState, dealerHand, deck, playerHand]);
+    }, [gameState, dealerHand, deck, playerHand, onGameEnd]);
 
     return (
-        <Card className="w-full max-w-5xl mx-auto border-primary shadow-lg shadow-primary/10 bg-green-800/50 text-white">
-            <CardHeader>
-                <CardTitle className="text-center text-3xl font-bold">Blackjack</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="min-h-[450px] flex flex-col justify-between">
-                    {/* Dealer's Hand */}
-                    <div>
-                        <h3 className="text-center mb-2 font-bold">Dealer's Hand ({gameState !== 'player-turn' ? dealerScore : '?'})</h3>
-                        <div className="flex justify-center items-center gap-2 h-40">
-                            {dealerHand.map((card, i) => <PlayingCard key={i} card={card} hidden={gameState === 'player-turn' && i === 1} />)}
-                        </div>
-                    </div>
-                    
-                    {/* Message Area */}
-                    <div className="text-center h-10 my-4">
-                        <p className="text-2xl font-bold text-primary">{message}</p>
-                    </div>
-
-                    {/* Player's Hand */}
-                    <div>
-                        <h3 className="text-center mb-2 font-bold">Your Hand ({playerScore})</h3>
-                        <div className="flex justify-center items-center gap-2 h-40">
-                             {playerHand.map((card, i) => <PlayingCard key={i} card={card} />)}
-                        </div>
+        <div className="w-full max-w-5xl mx-auto bg-green-800/50 text-white p-4 rounded-lg">
+            <div className="min-h-[450px] flex flex-col justify-between">
+                {/* Dealer's Hand */}
+                <div>
+                    <h3 className="text-center mb-2 font-bold">Dealer's Hand ({gameState !== 'playing' ? dealerScore : '?'})</h3>
+                    <div className="flex justify-center items-center gap-2 h-40">
+                        {dealerHand.map((card, i) => <PlayingCard key={i} card={card} hidden={gameState === 'playing' && i === 1} />)}
                     </div>
                 </div>
                 
-                <div className="mt-8 pt-4 border-t border-primary/20 flex flex-col md:flex-row items-center justify-center gap-4">
-                    {gameState === 'betting' && (
-                        <>
-                        <Label htmlFor="betAmount">Bet Amount</Label>
-                        <Input id="betAmount" type="number" value={betAmount} onChange={e => setBetAmount(Math.max(1, Number(e.target.value)))} className="w-24 text-black" />
-                        <Button onClick={deal}>Deal</Button>
-                        </>
-                    )}
-                    {gameState === 'player-turn' && (
-                        <>
-                        <Button onClick={hit}>Hit</Button>
-                        <Button onClick={stand}>Stand</Button>
-                        </>
-                    )}
-                    {gameState === 'end' && (
-                        <Button onClick={() => setGameState('betting')}>Play Again</Button>
-                    )}
+                {/* Message Area */}
+                <div className="text-center h-10 my-4">
+                    <p className="text-2xl font-bold text-primary">{message}</p>
                 </div>
-            </CardContent>
-        </Card>
+
+                {/* Player's Hand */}
+                <div>
+                    <h3 className="text-center mb-2 font-bold">Your Hand ({playerScore})</h3>
+                    <div className="flex justify-center items-center gap-2 h-40">
+                         {playerHand.map((card, i) => <PlayingCard key={i} card={card} />)}
+                    </div>
+                </div>
+            </div>
+            
+            <div className="mt-8 pt-4 border-t border-primary/20 flex items-center justify-center gap-4">
+                {gameState === 'playing' && (
+                    <>
+                    <Button onClick={hit} size="lg">Hit</Button>
+                    <Button onClick={stand} size="lg">Stand</Button>
+                    </>
+                )}
+                {gameState === 'end' && (
+                    <p className='text-lg'>Game Over. Returning to bet screen...</p>
+                )}
+            </div>
+        </div>
     );
 };
 

@@ -3,17 +3,9 @@
 import { useState, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { Bomb, Gem } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { useToast } from '@/hooks/use-toast';
 
 const GRID_SIZE = 25;
 
@@ -22,25 +14,22 @@ type Tile = {
   isRevealed: boolean;
 };
 
-const MinesGame = () => {
-  const [betAmount, setBetAmount] = useState(10);
-  const [mineCount, setMineCount] = useState(5);
-  const [gameState, setGameState] = useState<'betting' | 'playing' | 'busted'>('betting');
+const MinesGame = ({ onGameEnd, betAmount: initialBetAmount = 10, mineCount = 5 }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount?: number, mineCount?: number }) => {
+  const [gameState, setGameState] = useState<'playing' | 'busted'>('playing');
   const [grid, setGrid] = useState<Tile[]>([]);
   const [revealedCount, setRevealedCount] = useState(0);
+  const { toast } = useToast();
 
   const currentMultiplier = useMemo(() => {
     if (revealedCount === 0) return 1;
-    // A more rewarding multiplier logic
     const base = 1 + (revealedCount * 0.1);
     const mineFactor = 1 + (mineCount / GRID_SIZE) * revealedCount;
     return parseFloat((base * mineFactor).toFixed(2));
   }, [revealedCount, mineCount]);
   
   const potentialWinnings = useMemo(() => {
-    return (betAmount * currentMultiplier).toFixed(2);
-  }, [betAmount, currentMultiplier]);
-
+    return (initialBetAmount * currentMultiplier).toFixed(2);
+  }, [initialBetAmount, currentMultiplier]);
 
   const startGame = useCallback(() => {
     const newGrid = Array(GRID_SIZE).fill(null).map(() => ({ isMine: false, isRevealed: false }));
@@ -57,6 +46,8 @@ const MinesGame = () => {
     setGameState('playing');
   }, [mineCount]);
 
+  useState(startGame);
+
   const handleTileClick = (index: number) => {
     if (gameState !== 'playing' || grid[index].isRevealed) return;
 
@@ -67,56 +58,52 @@ const MinesGame = () => {
       setGameState('busted');
       const finalGrid = newGrid.map(tile => ({ ...tile, isRevealed: tile.isMine ? true : tile.isRevealed }));
       setGrid(finalGrid);
+      const details = `Busted after revealing ${revealedCount} gems.`;
+      toast({
+        title: 'BOOM! You hit a mine.',
+        description: `You lost your bet of $${initialBetAmount}.`,
+        variant: 'destructive',
+      });
+      setTimeout(() => onGameEnd({ win: false, details }), 2000);
     } else {
-      setRevealedCount(prev => prev + 1);
+      const newRevealedCount = revealedCount + 1;
+      setRevealedCount(newRevealedCount);
       setGrid(newGrid);
+      if (newRevealedCount === GRID_SIZE - mineCount) {
+        setGameState('busted'); // Game over
+        const details = `Cleared all ${GRID_SIZE-mineCount} gems! Won $${potentialWinnings}.`;
+        toast({
+            title: 'You win!',
+            description: `You cleared the board and won $${potentialWinnings}!`,
+        });
+        setTimeout(() => onGameEnd({ win: true, details }), 2000);
+      }
     }
   };
   
   const cashOut = () => {
-    alert(`You cashed out and won ${potentialWinnings}!`);
-    setGameState('betting');
+    if (revealedCount === 0 || gameState !== 'playing') return;
+    setGameState('busted'); // Disable further actions
+    const details = `Cashed out with ${revealedCount} gems for a ${currentMultiplier}x multiplier. Won $${potentialWinnings}.`;
+    toast({
+        title: 'Cashed Out!',
+        description: `You won $${potentialWinnings}!`,
+    });
+    setTimeout(() => onGameEnd({ win: true, details }), 2000);
   }
-
-  const resetGame = () => {
-    setGameState('betting');
-    setRevealedCount(0);
-  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-       <Card className="lg:col-span-1 bg-card border">
+      <Card className="lg:col-span-1 bg-card border">
         <CardContent className="p-6">
-          <h3 className="text-xl font-bold mb-4">Mines</h3>
+          <h3 className="text-xl font-bold mb-4">Game Stats</h3>
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="betAmount">Bet Amount</Label>
-              <Input id="betAmount" type="number" value={betAmount} onChange={e => setBetAmount(Math.max(1, Number(e.target.value)))} disabled={gameState === 'playing'} />
-            </div>
-            <div>
-                <Label htmlFor="mineCount">Mines</Label>
-                 <Select
-                    value={mineCount.toString()}
-                    onValueChange={(value) => setMineCount(Number(value))}
-                    disabled={gameState === 'playing'}
-                >
-                    <SelectTrigger id="mineCount">
-                        <SelectValue placeholder="Number of mines" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {[...Array(24).keys()].map(i => (
-                            <SelectItem key={i+1} value={(i+1).toString()}>{i+1}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-            
-            {gameState === 'betting' && <Button className="w-full" size="lg" onClick={startGame}>Bet</Button>}
-            {gameState === 'playing' && <Button className="w-full" size="lg" onClick={cashOut} disabled={revealedCount === 0}>Cash Out</Button>}
-            {gameState === 'busted' && <Button className="w-full" size="lg" onClick={resetGame}>Play Again</Button>}
-
-             {gameState === 'playing' && (
-             <div className="space-y-2 text-center pt-4">
+             {gameState === 'playing' ? (
+             <div className="space-y-4 text-center pt-4">
+                <div>
+                    <p className="text-muted-foreground">Gems Found</p>
+                    <p className="text-2xl font-bold">{revealedCount}</p>
+                </div>
                 <div>
                     <p className="text-muted-foreground">Multiplier</p>
                     <p className="text-2xl font-bold text-primary">{currentMultiplier}x</p>
@@ -125,12 +112,12 @@ const MinesGame = () => {
                     <p className="text-muted-foreground">Potential Winnings</p>
                     <p className="text-2xl font-bold">${potentialWinnings}</p>
                 </div>
+                 <Button className="w-full" size="lg" onClick={cashOut} disabled={revealedCount === 0}>Cash Out</Button>
             </div>
-          )}
-           {gameState === 'busted' && (
+          ) : (
             <div className="space-y-2 text-center pt-4">
-                <p className="text-2xl font-bold text-destructive">You Busted!</p>
-                <p>You hit a mine and lost your bet of ${betAmount}.</p>
+                <p className="text-2xl font-bold text-destructive">Game Over!</p>
+                <p>Returning to betting screen...</p>
             </div>
           )}
           </div>
@@ -139,7 +126,7 @@ const MinesGame = () => {
       <div className="lg:col-span-2">
          <Card className="aspect-square w-full max-w-2xl mx-auto bg-card border">
             <CardContent className="p-4 grid grid-cols-5 gap-2">
-                {(gameState === 'betting' ? Array(GRID_SIZE).fill({isRevealed: false, isMine: false}) : grid).map((tile, index) => (
+                {grid.map((tile, index) => (
                     <button
                     key={index}
                     onClick={() => handleTileClick(index)}
