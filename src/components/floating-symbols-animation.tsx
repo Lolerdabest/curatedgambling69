@@ -8,7 +8,7 @@ type FloatingElement = {
   style: React.CSSProperties;
 };
 
-const symbols = ["♦","♥","♠","♣","💎","🎲","🍒"];
+const symbols = ["💰", "⭐", "💎", "👑"];
 
 const FloatingSymbolsAnimation = () => {
   const [elements, setElements] = useState<FloatingElement[]>([]);
@@ -22,7 +22,7 @@ const FloatingSymbolsAnimation = () => {
         symbol,
         style: {
           left: `${Math.random() * 100}vw`,
-          animationDuration: `${5 + Math.random() * 6}s`,
+          animationDuration: `${8 + Math.random() * 8}s`,
           fontSize: `${24 + Math.random() * 20}px`,
         },
       };
@@ -31,10 +31,10 @@ const FloatingSymbolsAnimation = () => {
 
       setTimeout(() => {
         setElements(prev => prev.filter(e => e.id !== id));
-      }, 12000);
+      }, 16000);
     };
 
-    const interval = setInterval(createFloatingElement, 600);
+    const interval = setInterval(createFloatingElement, 500);
 
     return () => clearInterval(interval);
   }, []);

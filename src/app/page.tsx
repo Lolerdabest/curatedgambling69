@@ -10,8 +10,8 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <main className="flex-grow container mx-auto px-4 py-12 md:px-6 md:py-16">
         <div className="hero text-center pt-20 pb-12">
-            <h1 className="title text-5xl md:text-6xl">🎰 Casino Royale 🎲</h1>
-            <p className="subtitle text-xl md:text-2xl mt-4">Spin, Win, and Feel the Neon Vibes!</p>
+            <h1 className="title">Curated Gambling</h1>
+            <p className="subtitle">The most curated gambling experience.</p>
             <Link href="#play" className="btn inline-block mt-8">
               Play Now
             </Link>
