@@ -13,6 +13,15 @@ import BetForm from './bet-form';
 import VerifyCodeForm from './verify-code-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 const GameComponents: { [key: string]: React.FC<any> } = {
   mines: MinesGame,
@@ -22,6 +31,7 @@ const GameComponents: { [key: string]: React.FC<any> } = {
 };
 
 type GameState = 'betting' | 'verifying' | 'playing';
+type GameResult = { win: boolean; details: string } | null;
 
 export default function GameShell({ gameId }: { gameId: string }) {
   const searchParams = useSearchParams();
@@ -31,6 +41,7 @@ export default function GameShell({ gameId }: { gameId: string }) {
   const [gameState, setGameState] = useState<GameState>('betting');
   const [accessGranted, setAccessGranted] = useState(false);
   const [betAmount, setBetAmount] = useState<number | undefined>(undefined);
+  const [gameResult, setGameResult] = useState<GameResult>(null);
   
   const game = useMemo(() => gameData.find((g) => g.id === gameId), [gameId]);
   const GameComponent = useMemo(() => GameComponents[gameId] || null, [gameId]);
@@ -103,11 +114,7 @@ export default function GameShell({ gameId }: { gameId: string }) {
   };
   
   const handleGameEnd = async (result: { win: boolean; details: string }) => {
-    const message = result.win
-      ? 'Congratulations! Payout will be done soon by an admin.'
-      : 'Better luck next time.';
-    
-    alert(message);
+    setGameResult(result);
 
     if (process.env.NEXT_PUBLIC_DISCORD_WEBHOOK_URL) {
       try {
@@ -133,9 +140,12 @@ export default function GameShell({ gameId }: { gameId: string }) {
         console.error('Failed to send game result to Discord:', error);
       }
     }
-    // Redirect to home page after game ends to reset flow
-    window.location.href = '/';
   };
+
+  const closeResultDialog = () => {
+    setGameResult(null);
+    window.location.href = '/';
+  }
 
 
   const renderContent = () => {
@@ -162,17 +172,39 @@ export default function GameShell({ gameId }: { gameId: string }) {
   }
 
   return (
-    <Card className="w-full max-w-7xl mx-auto border-primary/20 shadow-lg">
-       <CardHeader className="text-center">
-        <div className="flex justify-center items-center gap-4 mb-2">
-            <game.icon className="w-10 h-10 text-primary" />
-            <CardTitle className="text-4xl font-bold">{game.name}</CardTitle>
-        </div>
-        <CardDescription>{game.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {renderContent()}
-      </CardContent>
-    </Card>
+    <>
+      <Card className="w-full max-w-7xl mx-auto border-primary/20 shadow-lg">
+        <CardHeader className="text-center">
+          <div className="flex justify-center items-center gap-4 mb-2">
+              <game.icon className="w-10 h-10 text-primary" />
+              <CardTitle className="text-4xl font-bold">{game.name}</CardTitle>
+          </div>
+          <CardDescription>{game.description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {renderContent()}
+        </CardContent>
+      </Card>
+      
+      <AlertDialog open={!!gameResult}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-2xl text-center">
+              {gameResult?.win ? 'Congratulations!' : 'Game Over'}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-lg">
+              {gameResult?.win 
+                ? 'Payout will be done soon by an admin.' 
+                : 'Better luck next time!'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={closeResultDialog} className="w-full">
+              Back to Home
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
