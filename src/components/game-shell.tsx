@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { gameData } from '@/lib/game-data';
 import { notFound, useSearchParams } from 'next/navigation';
+import { verifyCode } from '@/app/actions';
 
 import MinesGame from '@/components/games/mines-game';
 import DragonTowersGame from '@/components/games/dragon-towers-game';
@@ -12,6 +13,7 @@ import LimboGame from '@/components/games/limbo-game';
 import BetForm from './bet-form';
 import VerifyCodeForm from './verify-code-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 const GameComponents: { [key: string]: React.FC<any> } = {
   mines: MinesGame,
@@ -26,6 +28,7 @@ type GameState = 'betting' | 'verifying' | 'playing';
 export default function GameShell({ gameId }: { gameId: string }) {
   const searchParams = useSearchParams();
   const directAccessCode = searchParams.get('code');
+  const { toast } = useToast();
 
   const [gameState, setGameState] = useState<GameState>('betting');
   const [accessGranted, setAccessGranted] = useState(false);
@@ -34,13 +37,24 @@ export default function GameShell({ gameId }: { gameId: string }) {
   const GameComponent = useMemo(() => GameComponents[gameId] || null, [gameId]);
 
   useEffect(() => {
-    // If a valid code is in the URL, grant access immediately
-    const expectedCode = process.env[`ACCESS_CODE_${gameId}`];
-    if (directAccessCode && directAccessCode === expectedCode) {
-      setAccessGranted(true);
-      setGameState('playing');
-    }
-  }, [directAccessCode, gameId]);
+    const verifyDirectAccess = async () => {
+      if (directAccessCode) {
+        const formData = new FormData();
+        formData.append('gameId', gameId);
+        formData.append('code', directAccessCode);
+        const result = await verifyCode(null, formData);
+        if (result.success) {
+          setAccessGranted(true);
+          setGameState('playing');
+           toast({
+            title: 'Access Granted!',
+            description: 'Code verified. Good luck!',
+          });
+        }
+      }
+    };
+    verifyDirectAccess();
+  }, [directAccessCode, gameId, toast]);
 
   if (!game) {
     notFound();
