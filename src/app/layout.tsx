@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-       <body className={cn("font-sans antialiased", poppins.variable)}>
+       <body className={cn("font-sans antialiased animated-background", poppins.variable)}>
         {children}
         <Toaster />
       </body>
