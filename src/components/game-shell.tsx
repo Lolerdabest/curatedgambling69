@@ -32,6 +32,7 @@ export default function GameShell({ gameId }: { gameId: string }) {
 
   const [gameState, setGameState] = useState<GameState>('betting');
   const [accessGranted, setAccessGranted] = useState(false);
+  const [betAmount, setBetAmount] = useState<number | undefined>(undefined);
   
   const game = useMemo(() => gameData.find((g) => g.id === gameId), [gameId]);
   const GameComponent = useMemo(() => GameComponents[gameId] || null, [gameId]);
@@ -39,6 +40,15 @@ export default function GameShell({ gameId }: { gameId: string }) {
   useEffect(() => {
     const verifyDirectAccess = async () => {
       if (directAccessCode) {
+        // This is a simplified lookup from the access code format.
+        // A real app would have a more secure way to fetch bet details.
+        try {
+            const betAmountFromCode = parseInt(process.env[`BET_AMOUNT_FOR_CODE_${directAccessCode}`] || '250');
+            setBetAmount(betAmountFromCode);
+        } catch {
+            setBetAmount(250); // Fallback
+        }
+
         const formData = new FormData();
         formData.append('gameId', gameId);
         formData.append('code', directAccessCode);
@@ -60,7 +70,8 @@ export default function GameShell({ gameId }: { gameId: string }) {
     notFound();
   }
 
-  const handleBetPlaced = () => {
+  const handleBetPlaced = (amount: number) => {
+    setBetAmount(amount);
     setGameState('verifying');
   };
 
@@ -108,7 +119,7 @@ export default function GameShell({ gameId }: { gameId: string }) {
   const renderContent = () => {
     // If access is granted, always show the game
     if (accessGranted && GameComponent) {
-      return <GameComponent onGameEnd={handleGameEnd} />;
+      return <GameComponent onGameEnd={handleGameEnd} betAmount={betAmount} />;
     }
 
     // Otherwise, follow the betting/verifying flow

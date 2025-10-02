@@ -14,7 +14,7 @@ type Tile = {
   isRevealed: boolean;
 };
 
-const MinesGame = ({ onGameEnd, betAmount: initialBetAmount = 10, mineCount = 5 }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount?: number, mineCount?: number }) => {
+const MinesGame = ({ onGameEnd, betAmount, mineCount = 5 }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount: number, mineCount?: number }) => {
   const [gameState, setGameState] = useState<'playing' | 'busted'>('playing');
   const [grid, setGrid] = useState<Tile[]>([]);
   const [revealedCount, setRevealedCount] = useState(0);
@@ -28,8 +28,8 @@ const MinesGame = ({ onGameEnd, betAmount: initialBetAmount = 10, mineCount = 5 
   }, [revealedCount, mineCount]);
   
   const potentialWinnings = useMemo(() => {
-    return (initialBetAmount * currentMultiplier).toFixed(2);
-  }, [initialBetAmount, currentMultiplier]);
+    return (betAmount * currentMultiplier).toFixed(2);
+  }, [betAmount, currentMultiplier]);
 
   const startGame = useCallback(() => {
     const newGrid = Array(GRID_SIZE).fill(null).map(() => ({ isMine: false, isRevealed: false }));
@@ -58,10 +58,10 @@ const MinesGame = ({ onGameEnd, betAmount: initialBetAmount = 10, mineCount = 5 
       setGameState('busted');
       const finalGrid = newGrid.map(tile => ({ ...tile, isRevealed: tile.isMine ? true : tile.isRevealed }));
       setGrid(finalGrid);
-      const details = `Busted after revealing ${revealedCount} gems.`;
+      const details = `Busted after revealing ${revealedCount} gems. Bet of $${betAmount} lost.`;
       toast({
         title: 'BOOM! You hit a mine.',
-        description: `You lost your bet of $${initialBetAmount}.`,
+        description: `You lost your bet of $${betAmount}.`,
         variant: 'destructive',
       });
       setTimeout(() => onGameEnd({ win: false, details }), 2000);
@@ -100,6 +100,10 @@ const MinesGame = ({ onGameEnd, betAmount: initialBetAmount = 10, mineCount = 5 
           <div className="space-y-4">
              {gameState === 'playing' ? (
              <div className="space-y-4 text-center pt-4">
+                 <div>
+                    <p className="text-muted-foreground">Bet Amount</p>
+                    <p className="text-lg font-bold">${betAmount.toFixed(2)}</p>
+                </div>
                 <div>
                     <p className="text-muted-foreground">Gems Found</p>
                     <p className="text-2xl font-bold">{revealedCount}</p>

@@ -66,6 +66,9 @@ export async function placeBet(prevState: any, formData: FormData) {
   // associated with the user's session or bet ID.
   // For this demo, we'll just check against the generated code.
   process.env[`ACCESS_CODE_${gameId}`] = accessCode;
+  // Storing bet amount to be retrieved later by game shell.
+  // THIS IS NOT SECURE FOR A REAL APP. Use a database instead.
+  process.env[`BET_AMOUNT_FOR_CODE_${accessCode}`] = String(betAmount);
 
 
   return { 

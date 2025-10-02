@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Rocket } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-const LimboGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount?: number }) => {
+const LimboGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount: number }) => {
     const [gameState, setGameState] = useState<'playing' | 'crashed' | 'cashed-out'>('playing');
     const [multiplier, setMultiplier] = useState(1.00);
     const [crashPoint, setCrashPoint] = useState(1.00);
@@ -57,7 +57,7 @@ const LimboGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd:
         
         cancelAnimationFrame(gameLoopRef.current!);
         setGameState('cashed-out');
-        const winnings = (initialBetAmount * multiplier).toFixed(2);
+        const winnings = (betAmount * multiplier).toFixed(2);
         const details = `Cashed out at ${multiplier.toFixed(2)}x for a win of $${winnings}.`;
         toast({
             title: `Cashed Out at ${multiplier.toFixed(2)}x!`,
@@ -68,7 +68,7 @@ const LimboGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd:
 
     useEffect(() => {
         if(gameState === 'crashed') {
-            const details = `Crashed at ${crashPoint.toFixed(2)}x. Bet lost.`;
+            const details = `Crashed at ${crashPoint.toFixed(2)}x. Bet of $${betAmount} lost.`;
             toast({
                 title: `Crashed at ${crashPoint.toFixed(2)}x!`,
                 description: 'Better luck next time.',
@@ -76,7 +76,7 @@ const LimboGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd:
             });
             setTimeout(() => onGameEnd({ win: false, details }), 2000);
         }
-    }, [gameState, crashPoint, toast, onGameEnd]);
+    }, [gameState, crashPoint, toast, onGameEnd, betAmount]);
     
     const rocketPosition = Math.min(Math.log10(multiplier) * 50, 85);
 
@@ -85,14 +85,14 @@ const LimboGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd:
             <div className="md:col-span-1 bg-card-foreground/5 p-6 rounded-lg">
                 <h3 className="text-xl font-bold mb-4 text-center">Controls</h3>
                  <div className="space-y-4 text-center">
-                    <p>Bet: ${initialBetAmount.toFixed(2)}</p>
+                    <p>Bet: ${betAmount.toFixed(2)}</p>
                     <Button 
                         className="w-full" 
                         size="lg" 
                         onClick={cashOut}
                         disabled={gameState !== 'playing'}
                     >
-                        {gameState === 'playing' ? 'Cash Out' : 'Game Over'}
+                        {gameState === 'playing' ? `Cash Out $${(betAmount * multiplier).toFixed(2)}` : 'Game Over'}
                     </Button>
                 </div>
             </div>

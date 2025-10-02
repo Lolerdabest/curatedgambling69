@@ -26,7 +26,7 @@ function SubmitButton() {
   );
 }
 
-export default function BetForm({ gameId, onBetPlaced }: { gameId: string; onBetPlaced: () => void }) {
+export default function BetForm({ gameId, onBetPlaced }: { gameId: string; onBetPlaced: (betAmount: number) => void }) {
   const [state, formAction] = useFormState(placeBet, initialState);
   const [betAmount, setBetAmount] = useState(250);
   const { toast } = useToast();
@@ -37,7 +37,7 @@ export default function BetForm({ gameId, onBetPlaced }: { gameId: string; onBet
         title: 'Bet Placed!',
         description: state.message,
       });
-      onBetPlaced();
+      onBetPlaced(betAmount);
     } else if (state.message && !state.success) {
       toast({
         title: 'Error',
@@ -45,7 +45,7 @@ export default function BetForm({ gameId, onBetPlaced }: { gameId: string; onBet
         variant: 'destructive',
       });
     }
-  }, [state, onBetPlaced, toast]);
+  }, [state, onBetPlaced, toast, betAmount]);
 
   return (
     <form action={formAction} className="space-y-6 max-w-md mx-auto">

@@ -14,7 +14,7 @@ const TILES_PER_LEVEL = 4;
 
 type TileState = 'hidden' | 'gem' | 'skull';
 
-const DragonTowersGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount?: number }) => {
+const DragonTowersGame = ({ onGameEnd, betAmount }: { onGameEnd: (result: { win: boolean, details: string }) => void, betAmount: number }) => {
   const [gameState, setGameState] = useState<'playing' | 'busted'>('playing');
   const [currentLevel, setCurrentLevel] = useState(0);
   const [revealedTiles, setRevealedTiles] = useState<{[key: string]: TileState}>({});
@@ -24,7 +24,7 @@ const DragonTowersGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onG
 
   const multipliers = [1.2, 1.5, 2, 2.8, 4, 6, 9, 15];
   const currentMultiplier = useMemo(() => multipliers[currentLevel-1] || 1, [currentLevel]);
-  const potentialWinnings = useMemo(() => (initialBetAmount * currentMultiplier).toFixed(2), [initialBetAmount, currentMultiplier]);
+  const potentialWinnings = useMemo(() => (betAmount * currentMultiplier).toFixed(2), [betAmount, currentMultiplier]);
 
   const startGame = useCallback(() => {
     const newSkulls = Array.from({ length: TOWER_LEVELS }, () => Math.floor(Math.random() * TILES_PER_LEVEL));
@@ -48,7 +48,7 @@ const DragonTowersGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onG
       setGameState('busted');
       toast({
         title: 'You Fell!',
-        description: `You hit a skull and lost your bet of $${initialBetAmount}.`,
+        description: `You hit a skull and lost your bet of $${betAmount}.`,
         variant: 'destructive',
       });
       setTimeout(() => onGameEnd({ win: false, details: `Busted at level ${currentLevel + 1}` }), 2000);
@@ -89,7 +89,7 @@ const DragonTowersGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onG
              <div className="space-y-4 text-center">
                 <div>
                     <p className="text-muted-foreground">Bet Amount</p>
-                    <p className="text-lg font-bold">${initialBetAmount}</p>
+                    <p className="text-lg font-bold">${betAmount}</p>
                 </div>
                 <div>
                     <p className="text-muted-foreground">Current Level</p>
@@ -97,7 +97,7 @@ const DragonTowersGame = ({ onGameEnd, betAmount: initialBetAmount = 10 }: { onG
                 </div>
                 <div>
                     <p className="text-muted-foreground">Multiplier</p>
-                    <p className="text-2xl font-bold text-primary">{currentMultiplier}x</p>
+                    <p className="text-2xl font-bold text-primary">{currentMultiplier.toFixed(2)}x</p>
                 </div>
                 <div>
                     <p className="text-muted-foreground">Potential Winnings</p>
