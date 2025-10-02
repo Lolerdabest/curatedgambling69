@@ -4,6 +4,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 import { verifyCode } from '@/app/actions';
 import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,21 +16,24 @@ const initialState = {
   message: '',
 };
 
-function SubmitButton() {
+function SubmitButton({ isHomePage }: { isHomePage: boolean }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} className="w-full" size="lg">
-      {pending ? 'Verifying...' : 'Verify & Play'}
+      {pending ? 'Verifying...' : (isHomePage ? 'Find My Game' : 'Verify & Play')}
     </Button>
   );
 }
 
-export default function VerifyCodeForm({ gameId, onVerificationSuccess }: { gameId: string; onVerificationSuccess: () => void }) {
+export default function VerifyCodeForm({ gameId, onVerificationSuccess }: { gameId?: string; onVerificationSuccess?: () => void }) {
   const [state, formAction] = useFormState(verifyCode, initialState);
   const { toast } = useToast();
+  const router = useRouter();
+
+  const isHomePage = !gameId;
 
   useEffect(() => {
-    if (state.success) {
+    if (state.success && onVerificationSuccess) {
       toast({
         title: 'Success!',
         description: 'Code verified. Good luck!',
@@ -47,13 +51,15 @@ export default function VerifyCodeForm({ gameId, onVerificationSuccess }: { game
   return (
     <div className="max-w-md mx-auto space-y-6">
         <Alert>
-            <AlertTitle>Check Your Discord!</AlertTitle>
+            <AlertTitle>{isHomePage ? 'Already have a code?' : 'Check Your Discord!'}</AlertTitle>
             <AlertDescription>
-                An admin will send you an access code on Discord once your in-game payment is confirmed. Enter it below to start playing.
+                {isHomePage
+                ? 'Enter your game access code below to jump right back into the action.'
+                : 'An admin will send you an access code on Discord once your in-game payment is confirmed. Enter it below to start playing.'}
             </AlertDescription>
         </Alert>
         <form action={formAction} className="space-y-4">
-            <input type="hidden" name="gameId" value={gameId} />
+            {gameId && <input type="hidden" name="gameId" value={gameId} />}
             
             <div className="space-y-2">
                 <Label htmlFor="code">Access Code</Label>
@@ -66,7 +72,7 @@ export default function VerifyCodeForm({ gameId, onVerificationSuccess }: { game
                 />
             </div>
             
-            <SubmitButton />
+            <SubmitButton isHomePage={isHomePage} />
         </form>
     </div>
   );

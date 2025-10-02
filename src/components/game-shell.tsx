@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { gameData } from '@/lib/game-data';
-import { notFound } from 'next/navigation';
+import { notFound, useSearchParams } from 'next/navigation';
 
 import MinesGame from '@/components/games/mines-game';
 import DragonTowersGame from '@/components/games/dragon-towers-game';
@@ -24,11 +24,23 @@ const GameComponents: { [key: string]: React.FC<any> } = {
 type GameState = 'betting' | 'verifying' | 'playing';
 
 export default function GameShell({ gameId }: { gameId: string }) {
+  const searchParams = useSearchParams();
+  const directAccessCode = searchParams.get('code');
+
   const [gameState, setGameState] = useState<GameState>('betting');
   const [accessGranted, setAccessGranted] = useState(false);
   
   const game = useMemo(() => gameData.find((g) => g.id === gameId), [gameId]);
   const GameComponent = useMemo(() => GameComponents[gameId] || null, [gameId]);
+
+  useEffect(() => {
+    // If a valid code is in the URL, grant access immediately
+    const expectedCode = process.env[`ACCESS_CODE_${gameId}`];
+    if (directAccessCode && directAccessCode === expectedCode) {
+      setAccessGranted(true);
+      setGameState('playing');
+    }
+  }, [directAccessCode, gameId]);
 
   if (!game) {
     notFound();
@@ -74,26 +86,26 @@ export default function GameShell({ gameId }: { gameId: string }) {
         console.error('Failed to send game result to Discord:', error);
       }
     }
-    setGameState('betting');
-    setAccessGranted(false);
+    // Redirect to home page after game ends to reset flow
+    window.location.href = '/';
   };
 
 
   const renderContent = () => {
+    // If access is granted, always show the game
+    if (accessGranted && GameComponent) {
+      return <GameComponent onGameEnd={handleGameEnd} />;
+    }
+
+    // Otherwise, follow the betting/verifying flow
     switch (gameState) {
       case 'betting':
         return <BetForm gameId={gameId} onBetPlaced={handleBetPlaced} />;
       case 'verifying':
         return <VerifyCodeForm gameId={gameId} onVerificationSuccess={handleVerificationSuccess} />;
-      case 'playing':
-        if (accessGranted && GameComponent) {
-          const GameWithProps = () => <GameComponent onGameEnd={handleGameEnd} />;
-          return <GameWithProps />;
-        }
-        // Fallback if state is inconsistent
-        return <BetForm gameId={gameId} onBetPlaced={handleBetPlaced} />;
       default:
-        return null;
+         // Fallback if state is inconsistent, show betting form
+        return <BetForm gameId={gameId} onBetPlaced={handleBetPlaced} />;
     }
   }
 
