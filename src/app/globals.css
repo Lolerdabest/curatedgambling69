@@ -56,22 +56,34 @@
   body {
     @apply bg-background text-foreground;
   }
-  
-  .animated-background {
-    background: linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--card)) 50%, hsl(var(--background)) 100%);
-    background-size: 400% 400%;
-    animation: background-pan 20s ease infinite;
-  }
 }
 
-@keyframes background-pan {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+/* Floating Chips Animation */
+.chip {
+  position: absolute;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  opacity: 0; /* Start with 0 opacity */
+  animation: float 10s linear;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 20px;
+}
+
+.chip-red {
+  background: radial-gradient(circle, #ff5c9e, #a00040);
+}
+
+.chip-green {
+  background: radial-gradient(circle, #34d399, #065f46);
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
 }

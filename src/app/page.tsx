@@ -6,7 +6,7 @@ import { Separator } from '@/components/ui/separator';
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-background/80 backdrop-blur-sm">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-12 md:px-6 md:py-16">
         <div id="play" className="max-w-md mx-auto mb-12">
