@@ -1,4 +1,4 @@
-import { Bomb, Spade, Rocket } from 'lucide-react';
+import { Bomb, Spade } from 'lucide-react';
 import { DragonTowerIcon, RouletteWheelIcon } from '@/components/icons';
 import type { LucideIcon } from 'lucide-react';
 
@@ -33,11 +33,5 @@ export const gameData: Game[] = [
     name: 'Roulette',
     description: 'Place your bets and watch the wheel spin.',
     icon: RouletteWheelIcon,
-  },
-  {
-    id: 'limbo',
-    name: 'Limbo',
-    description: 'Cash out before the rocket explodes. To the moon!',
-    icon: Rocket,
   },
 ];

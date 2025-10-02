@@ -9,7 +9,6 @@ import MinesGame from '@/components/games/mines-game';
 import DragonTowersGame from '@/components/games/dragon-towers-game';
 import BlackjackGame from '@/components/games/blackjack-game';
 import RouletteGame from '@/components/games/roulette-game';
-import LimboGame from '@/components/games/limbo-game';
 import BetForm from './bet-form';
 import VerifyCodeForm from './verify-code-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -20,7 +19,6 @@ const GameComponents: { [key: string]: React.FC<any> } = {
   'dragon-towers': DragonTowersGame,
   blackjack: BlackjackGame,
   roulette: RouletteGame,
-  limbo: LimboGame,
 };
 
 type GameState = 'betting' | 'verifying' | 'playing';
@@ -42,11 +40,17 @@ export default function GameShell({ gameId }: { gameId: string }) {
       if (directAccessCode) {
         // This is a simplified lookup from the access code format.
         // A real app would have a more secure way to fetch bet details.
-        try {
-            const betAmountFromCode = parseInt(process.env[`BET_AMOUNT_FOR_CODE_${directAccessCode}`] || '250');
-            setBetAmount(betAmountFromCode);
-        } catch {
-            setBetAmount(250); // Fallback
+        const betAmountFromEnv = process.env[`BET_AMOUNT_FOR_CODE_${directAccessCode}`];
+        if (betAmountFromEnv) {
+            try {
+                setBetAmount(parseInt(betAmountFromEnv));
+            } catch {
+                setBetAmount(250); // Fallback
+            }
+        } else {
+             // A fallback if the env var isn't found for some reason
+            console.warn(`Could not find bet amount for code ${directAccessCode}. Defaulting to 250.`);
+            setBetAmount(250);
         }
 
         const formData = new FormData();
@@ -60,11 +64,22 @@ export default function GameShell({ gameId }: { gameId: string }) {
             title: 'Access Granted!',
             description: 'Code verified. Good luck!',
           });
+        } else {
+            // If verification fails, maybe the code is wrong or expired
+            // We can push user back to home or show an error state on this page
+             toast({
+                title: 'Access Denied',
+                description: 'The access code is invalid or has expired. Please place a new bet.',
+                variant: 'destructive',
+            });
+             setGameState('betting'); // Revert to betting form
         }
       }
     };
-    verifyDirectAccess();
-  }, [directAccessCode, gameId, toast]);
+    if (directAccessCode && !accessGranted) {
+        verifyDirectAccess();
+    }
+  }, [directAccessCode, gameId, toast, accessGranted]);
 
   if (!game) {
     notFound();
@@ -76,6 +91,13 @@ export default function GameShell({ gameId }: { gameId: string }) {
   };
 
   const handleVerificationSuccess = () => {
+    // We need to have a bet amount set here.
+    // It should have been set during `handleBetPlaced`.
+    if (typeof betAmount === 'undefined') {
+        console.error("Verification successful, but no bet amount is set. This shouldn't happen.");
+        // Fallback to prevent game from breaking
+        setBetAmount(250);
+    }
     setAccessGranted(true);
     setGameState('playing');
   };
@@ -118,8 +140,13 @@ export default function GameShell({ gameId }: { gameId: string }) {
 
   const renderContent = () => {
     // If access is granted, always show the game
-    if (accessGranted && GameComponent) {
+    if (accessGranted && GameComponent && typeof betAmount !== 'undefined') {
       return <GameComponent onGameEnd={handleGameEnd} betAmount={betAmount} />;
+    }
+
+    // If there's a direct access code but we are still verifying, show a loader
+    if(directAccessCode && !accessGranted){
+        return <p className="text-center">Verifying access code...</p>
     }
 
     // Otherwise, follow the betting/verifying flow
