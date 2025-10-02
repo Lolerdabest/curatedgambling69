@@ -20,8 +20,6 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
     notFound();
   }
 
-  const { name, description, icon: Icon } = game;
-
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
@@ -33,15 +31,6 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
                     Back to Games
                 </Link>
             </Button>
-        </div>
-        <div className="flex flex-col items-center text-center mb-8">
-          <Icon className="w-16 h-16 text-primary mb-4" />
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-            {name}
-          </h1>
-          <p className="mt-2 text-lg text-muted-foreground max-w-2xl mx-auto">
-            {description}
-          </p>
         </div>
         
         <GameShell gameId={gameId} />
