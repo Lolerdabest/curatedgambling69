@@ -1,4 +1,4 @@
-import NeonCasinoHero from '@/components/NeonCasinoHero';
+import Header from '@/components/header';
 import { GameCard } from '@/components/game-card';
 import { gameData } from '@/lib/game-data';
 import VerifyCodeForm from '@/components/verify-code-form';
@@ -7,7 +7,7 @@ import { Separator } from '@/components/ui/separator';
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <NeonCasinoHero />
+      <Header />
       <main className="flex-grow container mx-auto px-4 py-12 md:px-6 md:py-16">
         <div id="play" className="max-w-md mx-auto mb-12">
           <VerifyCodeForm />
